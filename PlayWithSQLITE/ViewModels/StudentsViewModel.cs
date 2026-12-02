@@ -147,7 +147,9 @@ public class StudentsViewModel : BaseViewModel
     {
         _databaseService = databaseService;
         Title = "ניהול תלמידים ודפדוף";
-
+        NextPageCommand = new Command(async () => await NextPageAsync(), () => CurrentPage <
+        TotalPages);
+        PrevPageCommand = new Command(async () => await PrevPageAsync(), () => CurrentPage > 1);
         // 💡 TODO (Student - שלב 5, ראו מדריך 05):
         // אתחלו כאן את חמש הפקודות:
         // 1. LoadStudentsCommand — טוענת את עמוד התלמידים הנוכחי (LoadStudentsAsync).
@@ -171,19 +173,40 @@ public class StudentsViewModel : BaseViewModel
         // 2. עדכנו את TotalStudents בעזרת שאילתת הספירה (GetStudentsCountAsync).
         // 3. חשבו את skip לפי הנוסחה (CurrentPage - 1) * _pageSize ושלפו רק את העמוד הנוכחי (GetStudentsAsync(skip, _pageSize)).
         // 4. רעננו את אוסף Students (Clear + Add), ואם SelectedStudent != null רעננו גם את גיליון הציונים שלו.
-        await Task.CompletedTask;
+        if (IsLoading) return;
+        try
+        {
+            IsLoading = true;
+            var list = await _databaseService.GetTeachersAsync();
+            Students.Clear();
+            foreach (var item in list)
+            {
+                var fullTeacher = await _databaseService.GetTeacherByIdAsync(item.Id,
+                includeCourses: true);
+                Students.Add(fullStudent ?? item);
+            }
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 
     private async Task NextPageAsync()
     {
-        // 💡 TODO (Student - שלב 5): קדמו את CurrentPage (אם ניתן) וטענו מחדש את העמוד.
-        await Task.CompletedTask;
+        if (CurrentPage < TotalPages)
+        {
+            CurrentPage++;
+            await LoadStudentsAsync();
+        }
     }
 
-    private async Task PrevPageAsync()
-    {
-        // 💡 TODO (Student - שלב 5): הפחיתו את CurrentPage (אם ניתן) וטענו מחדש את העמוד.
-        await Task.CompletedTask;
+    private async Task PrevPageAsync() { 
+        if (CurrentPage >1)
+        {
+            CurrentPage--;
+            await LoadStudentsAsync();
+        }
     }
 
     private async Task AddStudentAsync()

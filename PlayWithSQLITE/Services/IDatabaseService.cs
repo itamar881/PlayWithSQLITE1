@@ -1,6 +1,6 @@
 using PlayWithSQLITE.Models;
 using PlayWithSQLITE.Models.DTOs;
-
+using SQLite;
 namespace PlayWithSQLITE.Services;
 
 /// <summary>
